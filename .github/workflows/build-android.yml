@@ -5,6 +5,7 @@ on:
   push:
     branches: [ main, master ]
     paths:
+      - "maktabati-v6.3-source.zip"
       - "maktabati-v6-source.zip"
       - "android/**"
       - "index.html"
@@ -21,15 +22,15 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Extract V6 source archive when needed
+      - name: Extract latest source archive
         run: |
-          if [ ! -f android/settings.gradle ]; then
-            if [ -f maktabati-v6-source.zip ]; then
-              unzip -o maktabati-v6-source.zip -d .
-            else
-              echo "Android project files are missing. Upload the V6 source archive or the extracted project files."
-              exit 1
-            fi
+          if [ -f maktabati-v6.3-source.zip ]; then
+            unzip -o maktabati-v6.3-source.zip -d .
+          elif [ -f maktabati-v6-source.zip ]; then
+            unzip -o maktabati-v6-source.zip -d .
+          elif [ ! -f android/settings.gradle ]; then
+            echo "Android project files are missing. Upload maktabati-v6-source.zip."
+            exit 1
           fi
 
       - name: Verify web assets
@@ -53,7 +54,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Maktabati-APK-V6
+          name: Maktabati-APK-V6.3
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
