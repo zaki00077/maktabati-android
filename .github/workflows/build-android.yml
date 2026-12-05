@@ -1,12 +1,13 @@
 
-name: Build Maktabati APK
+name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
+    branches: [main, master]
     paths:
-      - 'maktabati-source.zip'
-      - '.github/workflows/build-android.yml'
+      - "maktabati-v5-source.zip"
+      - ".github/workflows/build-android.yml"
 
 permissions:
   contents: read
@@ -16,30 +17,37 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get project files
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Extract project
+        run: unzip -o maktabati-v5-source.zip -x ".github/*" -d .
+
+      - name: Verify files
+        run: |
+          test -f android/settings.gradle
+          test -f android/app/build.gradle
+          test -f index.html
+          cmp index.html android/app/src/main/assets/index.html
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - name: Set up Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
-      - name: Extract and build APK
-        run: |
-          unzip -q maktabati-source.zip -d project
-          cd project/android
-          gradle assembleDebug
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Maktabati-APK
-          path: project/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           
